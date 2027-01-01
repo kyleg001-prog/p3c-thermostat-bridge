@@ -1,0 +1,6 @@
+# Preserve the exact download bytes covered by SHA256SUMS.txt on all hosts.
+* -text
+*.pdf binary
+*.bin binary
+*.png binary
+*.zip binary

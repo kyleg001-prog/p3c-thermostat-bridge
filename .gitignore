@@ -13,5 +13,5 @@
 *-backups/
 .env*
 *.bin
-!software/v5/P3c-Test40-v5-app-0x10000.bin
-!software/v6/P3c-Test40-v6-app-0x10000.bin
+!software/v5/P3c-Test40-v5-full-0x0.bin
+!software/v6/P3c-Test40-v6-full-0x0.bin

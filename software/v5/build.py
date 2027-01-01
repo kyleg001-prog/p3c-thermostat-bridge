@@ -1,4 +1,4 @@
-"""Build and check the P3c Test40 application without accessing any hardware."""
+"""Build and check the P3c Test40 full flash image without accessing any hardware."""
 import argparse, hashlib, re, struct, subprocess
 from pathlib import Path
 
@@ -44,8 +44,32 @@ require(all(actual.get(n)==v for n,v in expected.items()),'Unexpected partition 
 require(all(tag in app for tag in (b'\011P3cBridge',b'\016Thermostat-P3c',b'trace_rev=40',b'diag40',b'fault_history=',b'router_role=',b'fan_control=1',b'auto_resume=1',b'commission_rev=5 auto_setup=',b'sam_saved_src=',b'sam_last_miss=',b'sam4',b'sam_miss',b'sam_live=',b'local_reset=',b'reset_hold_ms=',b'pair_reset',b'!SAM-SETUP',b'!SAM-CANCEL',b'echo_ok=',b'restart_used=')),'Missing Test40 features')
 require(not re.search(rb'(?i)(?:[A-Z]:[\\/]+Users[\\/]|/Users/|/home/)[^\\/\x00]+[\\/]',app),'Local user path found. Check compiler path maps.')
 require(not any(s.encode().lower() in app.lower() for s in prefixes if len(s)>3), 'Local build path in application')
-dest = build / 'P3c-Test40-app-0x10000.bin'
-dest.write_bytes(app)
-print('Verified',dest.name,len(app),hashlib.sha256(app).hexdigest())
-
-
+# Validate all four pieces independently before exporting a single factory image.
+objects = build / 'objects'
+boot = (out / 'ThermostatBus.ino.bootloader.bin').read_bytes()
+selector = (objects / 'boot_app0.bin').read_bytes()
+merged = (out / 'ThermostatBus.ino.merged.bin').read_bytes()
+require(0 < len(boot) <= 0x8000 and boot[0] == 0xe9 and boot[2:4] == b'\x02\x30'
+        and boot[12:14] == b'\x0d\x00' and boot[23] == 1,
+        'Expected an ESP32-C6 DIO 8 MiB 80 MHz bootloader')
+require(hashlib.sha256(boot[:-32]).digest() == boot[-32:], 'Bad bootloader digest')
+# Pin the complete P3c partition table (including both OTA slots and Zigbee
+# storage) and the Arduino ESP32 4.0.0 selector which boots app0.
+require(hashlib.sha256(layout).hexdigest() ==
+        '14e75539bd501f6788076966c6597f46db5050161acac78cc0079dacdbd4f02a',
+        'Unexpected P3c partition table')
+require(hashlib.sha256(selector).hexdigest() ==
+        'f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0',
+        'Unexpected initial OTA selection')
+# Only compiler outputs are used. Never import an installed board's flash.
+factory = bytearray(b'\xff' * 0x800000)
+for offset, part in [(0, boot), (0x8000, layout), (0xe000, selector), (0x10000, app)]:
+    factory[offset:offset + len(part)] = part
+require(factory == merged, 'Factory image differs from the Arduino flash layout')
+require(not re.search(rb'(?i)(?:[A-Z]:[\\/]+Users[\\/]|/Users/|/home/)[^\\/\x00]+[\\/]',merged),
+        'Local user path in factory image')
+require(not any(s.encode().lower() in merged.lower() for s in prefixes if len(s)>3),
+        'Local build path in factory image')
+dest = build / 'P3c-Test40-v5-full-0x0.bin'
+dest.write_bytes(merged)
+print('Verified', dest.name, len(merged), hashlib.sha256(merged).hexdigest())

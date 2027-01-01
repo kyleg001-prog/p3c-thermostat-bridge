@@ -10,7 +10,27 @@
 - The manufacturer string is `P3cBridge` and the model is `Thermostat-P3c`. An older exact-match driver may not recognize this identity. Check the device details before enabling routines.
 - The bridge can issue real HVAC commands. Compatibility with any particular equipment or firmware is unconfirmed. This is an independent project. Assistance is limited to available time.
 
-For an existing compatible board, the [v5 application](P3c-Test40-v5-app-0x10000.bin) targets app0 at 0x10000. See [the installation guide](../../Install.pdf).
+## Program a blank P3c
+
+Download the **[v5 full flash image](P3c-Test40-v5-full-0x0.bin)** using GitHub’s Download raw file button. This one 8 MiB file contains the ESP32-C6 bootloader, partition table, initial app selection and Test40 v5. Write it **once at 0x0**. All remaining flash space is blank, including pairing and settings storage. No earlier firmware is required.
+
+**Use only on a blank 8 MiB ESP32-C6 P3c.** Writing this image overwrites all flash contents. For a paired board, stop here. If you only need to reset the pairing, use the [factory reset instructions](../../Install.pdf) instead.
+
+1. Complete the assembly and power checks. Keep all four J1 terminals empty for the entire USB session. Use a verified J2 data cable and a stable 3.3 V rail. Keep SmartThings scanning closed.
+2. Download the binary and compare its SHA-256 with [SHA256SUMS.txt](SHA256SUMS.txt). On Windows use `Get-FileHash ./P3c-Test40-v5-full-0x0.bin -Algorithm SHA256`. On macOS or Linux use `shasum -a 256 P3c-Test40-v5-full-0x0.bin`.
+3. With [esptool 5](https://docs.espressif.com/projects/esptool/en/latest/esp32c6/esptool/installation.html) installed, run the following from the download directory. Substitute the board’s actual serial port for `PORT`. Check that the first command identifies an ESP32-C6 with 8 MB flash **before** running the second. Stop for a mismatch, protected device or unknown flash contents.
+
+~~~sh
+esptool --chip esp32c6 --port PORT flash-id
+~~~
+
+~~~sh
+esptool --chip esp32c6 --port PORT write-flash 0x0 P3c-Test40-v5-full-0x0.bin
+~~~
+
+4. Wait for successful hash verification and reset. No separate erase or additional files are needed. If the serial port changes, select it again. With J1 still disconnected, check the status below before proceeding to [installation](../../Install.pdf). The unpaired board will make another join attempt at its next power-up.
+
+See [Espressif’s flash commands](https://docs.espressif.com/projects/esptool/en/latest/esp32c6/esptool/basic-commands.html). This image has been checked offline. A physical blank-board boot is still unverified.
 
 ## Build
 
@@ -20,13 +40,11 @@ Install Python 3.10 or later, Arduino CLI and the Espressif board package esp32:
 python build.py
 ~~~
 
-Use --cli and --config for alternate executable and configuration paths. The build script checks the target, image digest, required features, identity and partition offsets. It never accesses a serial port. Output is build/P3c-Test40-app-0x10000.bin. Keep the build directory private. Intermediate files can include local paths.
+Use --cli and --config for alternate executable and configuration paths. The build script checks the target, image digest, required features, identity and partition offsets. It never accesses a serial port. Output is build/P3c-Test40-v5-full-0x0.bin. Keep the build directory private. Intermediate files can include local paths.
 
-## Before any hardware test
+## Check first boot
 
-Disconnect all four J1 leads before attaching USB. Use only a verified P3c with a matching bootloader, partition table and active app0 at 0x10000. The application file alone cannot initialize a blank device. Do not erase a working board or copy pairing data between boards. Verify the image digest after an update.
-
-With J1 empty, listening and locked controls are expected. Check trace_rev=40, storage_ok=1, router_role=1 and child_limit=0. After pairing, confirm the hub responds. Do not connect multiple responders to a live bus. Have a qualified professional verify equipment compatibility and installation. Check the actual wall settings if communication is interrupted.
+Keep J1 empty. At 115200 baud send `?` followed by a newline. Check `board=P3c`, `flash_bytes=8388608`, `commission_rev=5`, `sam_mode=0` and `sam_store_ok=1`. With J1 empty, listening and locked controls are expected. Check trace_rev=40, storage_ok=1, router_role=1 and child_limit=0. After pairing, confirm the hub responds. Do not connect multiple responders to a live bus. Have a qualified professional verify equipment compatibility and installation. Check the actual wall settings if communication is interrupted.
 
 ## First installation
 
@@ -46,7 +64,7 @@ Wait at least 20 seconds after power-up. Hold BOOT to ground for at least 3 seco
 
 With J1 entirely empty, use a 115200 baud serial terminal and send ? to read commission_rev=5, reset_pin, reset_pending, first_join_attempt, channel, hub_probe and setup state. local_reset=1 means a local reset completed during this boot. A value of 2 means storage failed. SAM mode 0 means pending, 1 means registered and 2 means automatic setup cancelled. Registration requires two completed, echoed normal wall status replies spaced at least one second and less than 25 seconds apart. No live control permission survives reboot. Check sam_live, prepared, awaiting_wall, identity_requests and accepted. The last missed search reason appears as sam_last_miss. The saved reason sam_saved_miss survives reboot when the board has had a quiet opportunity to commit it. Writes are rate limited and sam_store_ok reports storage failure. No raw equipment data is saved.
 
-On an isolated paired board in Listen, !SAM-CANCEL disables automatic discovery until !SAM-SETUP restores pending mode or the board is factory reset. Send commands with an LF terminator. Neither command is needed for a normal upgrade.
+On an isolated paired board in Listen, !SAM-CANCEL disables automatic discovery until !SAM-SETUP restores pending mode or the board is factory reset. Send commands with an LF terminator. Neither command is needed for a first installation.
 
 | Reason | Meaning |
 | --- | --- |
@@ -60,23 +78,6 @@ On an isolated paired board in Listen, !SAM-CANCEL disables automatic discovery 
 | no-wall-status | Provisional identity received no qualifying status confirmation |
 | reply-lost / fault | Reply interrupted or bridge stopped |
 
-
-## Offline checks
-
-From this directory, compile each test separately with a C++17 compiler. The tests exercise commissioning, recovery, timing and control interlocks. The last executable produces a sample for driver tests.
-
-~~~sh
-c++ -std=c++17 -Itests/mock tests/sam_store_test.cpp -o storage-test
-./storage-test
-c++ -std=c++17 tests/setup_test.cpp -o setup-test
-./setup-test
-c++ -std=c++17 tests/p3c_recovery_test.cpp -o recovery-test
-./recovery-test
-c++ -std=c++17 tests/p3c_router_test.cpp -o router-test
-./router-test
-c++ -std=c++17 tests/edge_test.cpp -o snapshot-test
-./snapshot-test
-~~~
 
 See the [fault codes](FAULTS.md), [MIT license](LICENSE), [third-party notices](NOTICES.md) and [checksums](SHA256SUMS.txt).
 

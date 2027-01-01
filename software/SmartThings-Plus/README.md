@@ -33,4 +33,4 @@ See [SmartThings custom capabilities](https://developer.smartthings.com/docs/dev
 
 ## Local checks
 
-Install lupa and pyyaml for Python 3 and run `python tests/run_driver_tests.py`. To exercise the Test40 encoder instead of the sample, pass the path to the compiled snapshot test executable as the first argument. See [license](LICENSE) and [file hashes](SHA256SUMS.txt).
+Install lupa and pyyaml for Python 3 and run `python tests/run_driver_tests.py`. See [license](LICENSE) and [file hashes](SHA256SUMS.txt).

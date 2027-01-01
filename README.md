@@ -7,13 +7,13 @@ An ESP32-C6 bridge between a single-zone communicating wall thermostat and a Zig
 | What you need | Where to find it |
 | --- | --- |
 | P3c board | [KiCad files, fabrication and parts](hardware/) · [Assembly and bench tests](hardware/Assembly-26/Assembly.pdf) |
-| Test40 v6 · current production build | [Source and build instructions](software/v6/) · [Application binary](software/v6/P3c-Test40-v6-app-0x10000.bin) |
-| Test40 v5 · field-tested baseline | [Source and build instructions](software/v5/) · [Application binary](software/v5/P3c-Test40-v5-app-0x10000.bin) |
+| Test40 v6 · current production build | [Source and build instructions](software/v6/) · [Full flash · 8 MiB](software/v6/P3c-Test40-v6-full-0x0.bin) |
+| Test40 v5 · field-tested baseline | [Source and build instructions](software/v5/) · [Full flash · 8 MiB](software/v5/P3c-Test40-v5-full-0x0.bin) |
 | Recommended driver for status readings | [P3c Thermostat Plus for SmartThings Edge](software/SmartThings-Plus/) |
 
 ### Choosing a version
 
-Fresh pairing and first-time System Access Module (SAM) registration worked with v5 on a single-zone installation. V6 shortens recovery after certain interrupted changes. It passed offline tests and still needs field validation. Neither version repeats an interrupted command automatically. The binaries are application updates for a compatible P3c flash layout. They cannot initialize an empty chip. [Verify downloads](SHA256SUMS.txt) before use.
+Fresh pairing and first-time System Access Module (SAM) registration worked with v5 on a single-zone installation. V6 shortens recovery after certain interrupted changes. It passed offline tests and still needs field validation. Neither version repeats an interrupted command automatically. For a **blank P3c**, use one full image at **0x0**. It includes everything required to initialize flash. **This overwrites the entire chip, including pairing and settings.** Keep J1 empty whenever USB is connected. Follow the version-specific instructions above. [Verify downloads](SHA256SUMS.txt) before use.
 
 ### SmartThings
 
