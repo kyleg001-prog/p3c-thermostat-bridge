@@ -1,4 +1,4 @@
-# P3c Thermostat Bridge
+# Thermostat Bridge
 
 An ESP32-C6 bridge between a single-zone communicating wall thermostat and a Zigbee-capable SmartThings hub. The wall control continues to manage equipment staging.
 
