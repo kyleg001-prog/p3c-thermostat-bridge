@@ -13,7 +13,11 @@ An ESP32-C6 bridge between a single-zone communicating wall thermostat and a Zig
 
 ### Choosing a version
 
-Fresh pairing and first-time System Access Module (SAM) registration worked with v5 on a single-zone installation. V6 shortens recovery after certain interrupted changes. It passed offline tests and still needs field validation. Neither version repeats an interrupted command automatically. For a **blank P3c**, use one full image at **0x0**. It includes everything required to initialize flash. **This overwrites the entire chip, including pairing and settings.** Keep J1 empty whenever USB is connected. Follow the version-specific instructions above. [Verify downloads](SHA256SUMS.txt) before use.
+**v6 is the current release.** It shortens recovery after certain interrupted changes. It passed offline tests and still needs field validation. Neither version repeats an interrupted command automatically.
+
+**v5 was tested on one single-zone system with a Carrier Infinity Touch thermostat.** We verified fresh SmartThings pairing, first-time System Access Module (SAM) registration and temperature changes. Compatibility with other equipment and firmware versions is unconfirmed.
+
+For a **blank P3c**, use one full image at **0x0**. It includes everything required to initialize flash. **This overwrites the entire chip, including pairing and settings.** Keep J1 empty whenever USB is connected. Follow the version-specific instructions above. [Verify downloads](SHA256SUMS.txt) before use.
 
 ### SmartThings
 
