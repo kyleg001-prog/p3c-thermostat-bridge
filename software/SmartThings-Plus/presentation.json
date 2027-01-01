@@ -1,0 +1,54 @@
+{
+  "dashboard": {
+    "states": [],
+    "actions": []
+  },
+  "detailView": [
+    {
+      "label": "Bridge",
+      "displayType": "state",
+      "state": {
+        "label": "{{link.value}}"
+      }
+    },
+    {
+      "label": "Heat stage",
+      "displayType": "state",
+      "state": {
+        "label": "{{stage.value}}"
+      }
+    },
+    {
+      "label": "Fan mode",
+      "displayType": "state",
+      "state": {
+        "label": "{{fanSetting.value}}"
+      }
+    },
+    {
+      "label": "Blower RPM",
+      "displayType": "state",
+      "state": {
+        "label": "{{blowerRpm.value}}"
+      }
+    },
+    {
+      "label": "Airflow CFM",
+      "displayType": "state",
+      "state": {
+        "label": "{{airflow.value}}"
+      }
+    },
+    {
+      "label": "Sensors",
+      "displayType": "state",
+      "state": {
+        "label": "{{sensors.value}}"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [],
+    "actions": []
+  }
+}

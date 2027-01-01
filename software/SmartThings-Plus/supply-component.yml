@@ -1,0 +1,5 @@
+  - id: supply
+    label: Supply air temperature
+    capabilities:
+      - id: temperatureMeasurement
+        version: 1

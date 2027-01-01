@@ -1,0 +1,33 @@
+{
+  "dashboard": {
+    "states": [],
+    "actions": []
+  },
+  "detailView": [
+    {
+      "label": "Last fault",
+      "displayType": "state",
+      "state": {
+        "label": "{{lastFault.value}}"
+      }
+    },
+    {
+      "label": "Cause",
+      "displayType": "state",
+      "state": {
+        "label": "{{faultCause.value}}"
+      }
+    },
+    {
+      "label": "Recovery",
+      "displayType": "state",
+      "state": {
+        "label": "{{recovery.value}}"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [],
+    "actions": []
+  }
+}

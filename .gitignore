@@ -1,0 +1,17 @@
+**/build/
+**/private/
+**/__pycache__/
+*.pyc
+*.pem
+*.key
+*.log
+*.exe
+*.pdb
+*.elf
+*.map
+*.kicad_prl
+*-backups/
+.env*
+*.bin
+!software/v5/P3c-Test40-v5-app-0x10000.bin
+!software/v6/P3c-Test40-v6-app-0x10000.bin

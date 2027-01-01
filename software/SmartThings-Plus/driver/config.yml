@@ -1,0 +1,6 @@
+name: P3c Thermostat Plus
+packageKey: p3c-thermostat-plus-v1
+description: Single-zone thermostat with read-only equipment and bus diagnostics.
+permissions:
+  zigbee: {}
+defaultProfile: thermostat-plus

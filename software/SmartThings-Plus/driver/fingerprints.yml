@@ -1,0 +1,6 @@
+zigbeeManufacturer:
+  - id: P3cBridge/Thermostat-P3c
+    deviceLabel: P3c Thermostat
+    manufacturer: P3cBridge
+    model: Thermostat-P3c
+    deviceProfileName: thermostat-plus
